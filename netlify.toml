@@ -1,10 +1,9 @@
 [build]
-  publish = "outputs"
-  command = "pip install --upgrade pip && pip install -r requirements.txt && python -c \"import cmdstanpy; cmdstanpy.install_cmdstan()\" && python build_dashboard.py"
+  publish = "public"
+  command = "bash build.sh"
 
 [build.environment]
   PYTHON_VERSION       = "3.11"
-  # Tell CmdStanPy where to install/find CmdStan on Netlify's ephemeral filesystem
   CMDSTAN              = "/opt/buildhome/.cmdstan/cmdstan"
   CMDSTANPY_CACHE_DIR  = "/opt/buildhome/.cmdstanpy"
 
