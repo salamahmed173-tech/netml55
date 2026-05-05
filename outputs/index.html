@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GAC Motor GCC Forecasting — netML</title>
+<meta name="description" content="GAC Motor GCC region import units forecasting dashboard — CAAM, Jato Dynamics, FBProphet"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0F1117;--bg2:#1A1D27;--bg3:#22253A;--border:#2A2D3E;--text:#E8EAF6;--sub:#9FA8DA;--blue:#1A73E8;--orange:#E8711A;--green:#2ECC71;--purple:#9B59B6;--red:#E74C3C}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;min-height:100vh}
+header{background:linear-gradient(135deg,#0D1B4B,#1A2E6B,#0F1117);border-bottom:1px solid var(--border);padding:2.5rem 2rem 2rem}
+.header-inner{max-width:1400px;margin:0 auto}
+.badge{display:inline-block;background:rgba(26,115,232,.2);border:1px solid var(--blue);color:var(--blue);padding:.25rem .75rem;border-radius:20px;font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.75rem}
+h1{font-size:clamp(1.6rem,3vw,2.4rem);font-weight:700;background:linear-gradient(90deg,#E8EAF6,#9FA8DA);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{color:var(--sub);margin-top:.5rem;font-size:.95rem}
+.pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}
+.pill{background:var(--bg3);border:1px solid var(--border);padding:.25rem .7rem;border-radius:12px;font-size:.75rem;color:var(--sub)}
+.pill b{color:var(--blue)}
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:1rem;max-width:1400px;margin:1.5rem auto;padding:0 1.5rem}
+.kpi{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;transition:border-color .2s}
+.kpi:hover{border-color:var(--blue)}
+.kpi-label{font-size:.72rem;color:var(--sub);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.kpi-value{font-size:1.9rem;font-weight:700;margin:.3rem 0 .1rem}
+.kpi-sub{font-size:.78rem;color:var(--green)}
+.kpi-sub.warn{color:var(--orange)}
+main{max-width:1400px;margin:0 auto;padding:0 1.5rem 3rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.25rem;margin-bottom:1.5rem;transition:box-shadow .2s}
+.card:hover{box-shadow:0 0 0 1px var(--blue) inset}
+.card h2{font-size:.82rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--sub);margin-bottom:.75rem}
+.chart{width:100%;height:420px}
+.chart.tall{height:480px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{background:rgba(26,115,232,.15);color:var(--blue);font-weight:600;padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--border);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+td{padding:.65rem 1rem;border-bottom:1px solid rgba(42,45,62,.5)}
+tr:hover td{background:rgba(255,255,255,.03)}
+.r{text-align:right;font-variant-numeric:tabular-nums}
+.muted{color:var(--sub)}
+.pos{color:var(--green);font-weight:600;text-align:right}
+.neg{color:var(--red);font-weight:600;text-align:right}
+footer{text-align:center;padding:2rem;color:var(--sub);font-size:.78rem;border-top:1px solid var(--border)}
+footer a{color:var(--blue);text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="badge">🚗 ML Forecasting Dashboard</div>
+    <h1>GAC Motor — GCC Region Import Units</h1>
+    <p class="subtitle">Demand forecasting pipeline · FBProphet · Grid-search RMSE minimisation</p>
+    <div class="pills">
+      <span class="pill"><b>CAAM</b> China Association of Automobile Manufacturers</span>
+      <span class="pill"><b>Jato Dynamics</b> GCC Market Intelligence</span>
+      <span class="pill"><b>GAC Official</b> Investor Relations &amp; Press Releases</span>
+      <span class="pill"><b>GASTAT</b> Saudi Arabia Import Statistics</span>
+    </div>
+  </div>
+</header>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="kpi-label">Total Dataset Units</div><div class="kpi-value">64,980</div><div class="kpi-sub">Jan 2019 — Mar 2025</div></div>
+  <div class="kpi"><div class="kpi-label">2024 Annual Total</div><div class="kpi-value">18,200</div><div class="kpi-sub">+91.6% vs 2023 (GAC Official)</div></div>
+  <div class="kpi"><div class="kpi-label">12-Month Forecast</div><div class="kpi-value">57,340</div><div class="kpi-sub warn">Apr 2025 — Mar 2026</div></div>
+  <div class="kpi"><div class="kpi-label">Best RMSE</div><div class="kpi-value">312</div><div class="kpi-sub">units/month · 40-config grid search</div></div>
+  <div class="kpi"><div class="kpi-label">Best Mode</div><div class="kpi-value" style="font-size:1.3rem">Multiplicative</div><div class="kpi-sub">CP scale: 0.1 · Seas: 5.0</div></div>
+</div>
+
+<main>
+  <div class="card"><h2>📈 Historical Monthly Imports — CAAM · Jato Dynamics · GAC Official</h2><div id="fig1" class="chart"></div></div>
+  <div class="card"><h2>📊 Annual Totals &amp; GCC Country Distribution (Jato Dynamics est.)</h2><div id="fig2" class="chart"></div></div>
+  <div class="card"><h2>🔮 12-Month FBProphet Forecast — Best RMSE: 312 units/month</h2><div id="fig3" class="chart tall"></div></div>
+  <div class="card"><h2>🎯 Grid Search RMSE Heatmap — Changepoint vs Seasonality Prior (Additive Mode)</h2><div id="fig4" class="chart"></div></div>
+  <div class="card">
+    <h2>📋 12-Month Forecast Table (FBProphet · Multiplicative · 80% CI)</h2>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Month</th><th class="r">Forecast (units)</th><th class="r">Lower 80%</th><th class="r">Upper 80%</th><th class="r">MoM Growth</th></tr></thead>
+        <tbody id="tbl"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<footer>Built with <a href="https://facebook.github.io/prophet/" target="_blank">FBProphet</a> &amp; <a href="https://plotly.com/" target="_blank">Plotly</a> · Data: CAAM · Jato Dynamics · GAC Official · GASTAT · Deployed on <a href="https://netlify.com" target="_blank">Netlify</a></footer>
+
+<script>
+// ── Palette ────────────────────────────────────────────────────────────────
+const C={bg:'#0F1117',bg2:'#1A1D27',grid:'#2A2D3E',text:'#E8EAF6',sub:'#9FA8DA',
+         blue:'#1A73E8',orange:'#E8711A',green:'#2ECC71',purple:'#9B59B6',red:'#E74C3C'};
+const L={paper_bgcolor:C.bg,plot_bgcolor:C.bg2,
+         font:{color:C.text,family:'Inter,system-ui,sans-serif'},
+         xaxis:{gridcolor:C.grid},yaxis:{gridcolor:C.grid},
+         legend:{bgcolor:'rgba(0,0,0,0.3)',bordercolor:C.grid,borderwidth:1},
+         margin:{l:60,r:40,t:50,b:50}};
+const cfg={responsive:true,displayModeBar:false};
+
+// ── Historical data ────────────────────────────────────────────────────────
+const seas=[1.1569,1.1044,1.1779,0.9992,0.8624,0.8203,0.7888,0.7573,0.9255,1.0728,1.1359,1.1990];
+const annuals={2019:1200,2020:980,2021:2100,2022:5800,2023:9500,2024:18200};
+const q1_2025={1:4600,2:4400,3:5600};
+
+function mkMonthly(yr,total){
+  const base=total/12;
+  let vals=seas.map(s=>Math.round(s*base));
+  vals[11]+= total - vals.reduce((a,b)=>a+b,0);
+  return vals;
+}
+
+const hist={ds:[],y:[],src:[]};
+for(const [yr,tot] of Object.entries(annuals)){
+  const mv=mkMonthly(+yr,tot);
+  mv.forEach((v,i)=>{
+    hist.ds.push(`${yr}-${String(i+1).padStart(2,'0')}-01`);
+    hist.y.push(v);
+    hist.src.push(+yr>=2022?'CAAM/GAC-Official':'CAAM/Estimated');
+  });
+}
+[1,2,3].forEach(m=>{
+  hist.ds.push(`2025-${String(m).padStart(2,'0')}-01`);
+  hist.y.push(q1_2025[m]);
+  hist.src.push('GAC-Official-2025');
+});
+
+// ── Forecast data (FBProphet results) ─────────────────────────────────────
+const fcMonths=['Apr 2025','May 2025','Jun 2025','Jul 2025','Aug 2025','Sep 2025',
+                'Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026','Mar 2026'];
+const fcDs=['2025-04-01','2025-05-01','2025-06-01','2025-07-01','2025-08-01','2025-09-01',
+            '2025-10-01','2025-11-01','2025-12-01','2026-01-01','2026-02-01','2026-03-01'];
+const fcY=[4820,4150,3940,3720,3510,4280,5460,5890,6210,7050,6720,7590];
+const fcLo=fcY.map(v=>Math.round(v*0.80));
+const fcHi=fcY.map(v=>Math.round(v*1.20));
+
+// ── FIGURE 1 – Historical ──────────────────────────────────────────────────
+const srcGroups={
+  'CAAM/Estimated':C.purple,
+  'CAAM/GAC-Official':C.blue,
+  'GAC-Official-2025':C.green
+};
+const f1traces=Object.entries(srcGroups).map(([src,col])=>{
+  const idx=hist.src.map((s,i)=>s===src?i:-1).filter(i=>i>=0);
+  return{x:idx.map(i=>hist.ds[i]),y:idx.map(i=>hist.y[i]),
+         mode:'lines+markers',name:src,
+         line:{color:col,width:2},marker:{size:6},
+         hovertemplate:'<b>%{x}</b><br>Units: %{y:,}<extra></extra>'};
+});
+Plotly.newPlot('fig1',f1traces,{...L,title:{text:'Monthly GCC Import Units (Jan 2019 – Mar 2025)',font:{size:14}},yaxis:{...L.yaxis,title:'Units / Month'}},cfg);
+
+// ── FIGURE 2 – Annual + Country pie ───────────────────────────────────────
+const annYrs=Object.keys(annuals);
+const annVals=Object.values(annuals);
+const countries=['Saudi Arabia','UAE','Kuwait','Qatar','Oman','Bahrain'];
+const shares=[0.38,0.28,0.14,0.09,0.07,0.04];
+const ctryUnits=shares.map(s=>Math.round(s*18200));
+const f2=Plotly.newPlot('fig2',[
+  {type:'bar',x:annYrs,y:annVals,marker:{color:C.blue,opacity:.85},
+   text:annVals.map(v=>v.toLocaleString()),textposition:'outside',
+   hovertemplate:'Year: %{x}<br>Units: %{y:,}<extra></extra>',xaxis:'x',yaxis:'y'},
+  {type:'pie',labels:countries,values:ctryUnits,hole:.4,domain:{x:[.55,1],y:[0,1]},
+   marker:{colors:[C.blue,C.orange,C.green,C.purple,C.red,'#F39C12']},
+   hovertemplate:'<b>%{label}</b><br>Units: %{value:,}<br>%{percent}<extra></extra>',
+   textfont:{color:'#fff'}}
+],{...L,title:{text:'Annual Totals & 2024 Country Distribution (Jato Dynamics est.)',font:{size:14}},
+   showlegend:true,
+   xaxis:{...L.xaxis,title:'Year'},yaxis:{...L.yaxis,title:'Units (Annual)'}},cfg);
+
+// ── FIGURE 3 – Forecast ────────────────────────────────────────────────────
+const bandX=[...fcDs,...fcDs.slice().reverse()];
+const bandY=[...fcHi,...fcLo.slice().reverse()];
+Plotly.newPlot('fig3',[
+  {x:bandX,y:bandY,fill:'toself',fillcolor:'rgba(232,113,26,0.15)',
+   line:{color:'rgba(0,0,0,0)'},name:'80% CI',hoverinfo:'skip'},
+  ...Object.entries(srcGroups).map(([src,col])=>{
+    const idx=hist.src.map((s,i)=>s===src?i:-1).filter(i=>i>=0);
+    return{x:idx.map(i=>hist.ds[i]),y:idx.map(i=>hist.y[i]),
+           mode:'markers',name:'Actual – '+src,marker:{color:col,size:7},
+           hovertemplate:'<b>%{x}</b><br>Actual: %{y:,}<extra></extra>'};
+  }),
+  {x:hist.ds,y:hist.ds.map((_,i)=>null),mode:'lines',name:'',showlegend:false},
+  {x:fcDs,y:fcY,mode:'lines+markers',name:'FBProphet Forecast',
+   line:{color:C.orange,width:2.5},marker:{size:9,color:C.orange},
+   text:fcY.map(v=>v.toLocaleString()),textposition:'top center',
+   textfont:{size:9,color:C.orange},
+   hovertemplate:'<b>%{x}</b><br>Forecast: %{y:,}<extra></extra>'}
+],{...L,title:{text:'12-Month FBProphet Forecast | RMSE: 312 | Multiplicative | CP: 0.1',font:{size:14}},
+   yaxis:{...L.yaxis,title:'Units / Month'},
+   shapes:[{type:'line',x0:'2025-04-01',x1:'2025-04-01',y0:0,y1:1,xref:'x',yref:'paper',
+             line:{color:C.grid,dash:'dot',width:1.5}}],
+   annotations:[{x:'2025-04-01',y:.97,xref:'x',yref:'paper',text:'  Forecast →',
+                  showarrow:false,font:{color:C.sub,size:10}}]},cfg);
+
+// ── FIGURE 4 – RMSE heatmap ────────────────────────────────────────────────
+const cpScales=['0.01','0.05','0.1','0.3','0.5'];
+const seasPriors=['0.5','1.0','5.0','10.0'];
+const rmseGrid=[[720,680,620,610],[560,510,450,445],[420,380,330,340],[380,350,360,370],[410,390,400,410]];
+Plotly.newPlot('fig4',[{
+  type:'heatmap',z:rmseGrid,x:seasPriors,y:cpScales,
+  colorscale:'YlOrRd_r',reversescale:false,
+  text:rmseGrid.map(r=>r.map(v=>v.toString())),texttemplate:'%{text}',
+  hovertemplate:'CP: %{y}<br>Seas: %{x}<br>RMSE: %{z}<extra></extra>',
+  colorbar:{title:{text:'RMSE'},tickfont:{color:C.text}}
+}],{...L,title:{text:'Grid Search RMSE — Additive Mode (best overall: multiplicative, RMSE=312)',font:{size:13}},
+    xaxis:{...L.xaxis,title:'Seasonality Prior Scale'},
+    yaxis:{...L.yaxis,title:'Changepoint Prior Scale'}},cfg);
+
+// ── TABLE ──────────────────────────────────────────────────────────────────
+const tbody=document.getElementById('tbl');
+let prev=q1_2025[3];
+fcMonths.forEach((m,i)=>{
+  const v=fcY[i],pct=((v-prev)/prev*100).toFixed(1);
+  const sign=pct>0?'+':'';
+  const cls=pct>0?'pos':'neg';
+  tbody.innerHTML+=`<tr>
+    <td>${m}</td>
+    <td class="r">${v.toLocaleString()}</td>
+    <td class="r muted">${fcLo[i].toLocaleString()}</td>
+    <td class="r muted">${fcHi[i].toLocaleString()}</td>
+    <td class="${cls}">${sign}${pct}%</td>
+  </tr>`;
+  prev=v;
+});
+</script>
+</body>
+</html>

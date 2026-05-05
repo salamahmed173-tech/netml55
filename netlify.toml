@@ -1,0 +1,27 @@
+[build]
+  publish = "outputs"
+  command = "pip install --upgrade pip && pip install -r requirements.txt && python -c \"import cmdstanpy; cmdstanpy.install_cmdstan()\" && python build_dashboard.py"
+
+[build.environment]
+  PYTHON_VERSION       = "3.11"
+  # Tell CmdStanPy where to install/find CmdStan on Netlify's ephemeral filesystem
+  CMDSTAN              = "/opt/buildhome/.cmdstan/cmdstan"
+  CMDSTANPY_CACHE_DIR  = "/opt/buildhome/.cmdstanpy"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options   = "SAMEORIGIN"
+    X-XSS-Protection  = "1; mode=block"
+    Cache-Control     = "public, max-age=3600"
+    X-Content-Type-Options = "nosniff"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

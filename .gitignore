@@ -1,0 +1,31 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Outputs — track HTML & CSV for Netlify, ignore large PNGs
+outputs/*.png
+# outputs/index.html  ← tracked for Netlify
+# outputs/forecast_12months.csv  ← tracked for Netlify
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
